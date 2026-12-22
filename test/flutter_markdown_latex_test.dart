@@ -163,4 +163,124 @@ void main() {
       });
     });
   });
+
+  group('Inline LaTeX wrapping (Issue #7)', () {
+    for (final selectable in [false, true]) {
+      testWidgets(
+        'merges inline LaTeX with long surrounding text (selectable: $selectable)',
+        (tester) async {
+          const data =
+              r'Extra words for testing. This is inline latex: $f(x) = \sum_{i=0}^{n} \frac{a_i}{1+x}$ and more trailing text that should wrap naturally word by word.';
+
+          await tester.pumpWidget(
+            MaterialApp(
+              home: Scaffold(
+                body: SizedBox(
+                  width: 320,
+                  child: MarkdownBody(
+                    selectable: selectable,
+                    data: data,
+                    builders: {
+                      'latex': LatexElementBuilder(),
+                    },
+                    extensionSet: md.ExtensionSet(
+                      [LatexBlockSyntax()],
+                      [LatexInlineSyntax()],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+
+          expect(tester.takeException(), isNull);
+
+          // All inline segments (preceding text, LaTeX WidgetSpan, trailing text)
+          // must be merged into a single child inside the paragraph Wrap so text
+          // wraps naturally instead of breaking onto a new line.
+          final wrap = tester.widget<Wrap>(find.byType(Wrap));
+          expect(wrap.children.length, 1);
+          if (selectable) {
+            expect(wrap.children.single, isA<SelectableText>());
+          } else {
+            expect(wrap.children.single, isA<Text>());
+          }
+
+          // The inline formula should stay inline after preceding text rather
+          // than being forced to x == 0 on a brand new line.
+          final scrollViewRect =
+              tester.getRect(find.byType(SingleChildScrollView));
+          expect(scrollViewRect.left, greaterThan(0));
+        },
+      );
+
+      testWidgets(
+        'long inline LaTeX scrolls horizontally without overflow (selectable: $selectable)',
+        (tester) async {
+          const data =
+              r'Formula: $a_1 + a_2 + a_3 + a_4 + a_5 + a_6 + a_7 + a_8 + a_9 + a_{10} + a_{11} + a_{12}$ end.';
+
+          await tester.pumpWidget(
+            MaterialApp(
+              home: Scaffold(
+                body: SizedBox(
+                  width: 200,
+                  child: MarkdownBody(
+                    selectable: selectable,
+                    data: data,
+                    builders: {
+                      'latex': LatexElementBuilder(),
+                    },
+                    extensionSet: md.ExtensionSet(
+                      [LatexBlockSyntax()],
+                      [LatexInlineSyntax()],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+
+          expect(tester.takeException(), isNull);
+
+          final scrollViewFinder = find.byType(SingleChildScrollView);
+          expect(scrollViewFinder, findsOneWidget);
+          final scrollView =
+              tester.widget<SingleChildScrollView>(scrollViewFinder);
+          expect(scrollView.scrollDirection, Axis.horizontal);
+          expect(tester.getSize(scrollViewFinder).width, lessThanOrEqualTo(200));
+        },
+      );
+    }
+
+    testWidgets('block LaTeX renders directly as horizontal scroll view',
+        (tester) async {
+      const data = '''
+\$\$
+c = \\pm\\sqrt{a^2 + b^2}
+\$\$
+''';
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: MarkdownBody(
+              data: data,
+              builders: {
+                'latex': LatexElementBuilder(),
+              },
+              extensionSet: md.ExtensionSet(
+                [LatexBlockSyntax()],
+                [LatexInlineSyntax()],
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      final wrap = tester.widget<Wrap>(find.byType(Wrap));
+      expect(wrap.children.single, isA<SingleChildScrollView>());
+    });
+  });
 }
