@@ -40,6 +40,7 @@ class LatexBlockSyntax extends BlockSyntax {
     final content = lines.map((e) => e.content).join('\n').trim();
     final textElement = Element.text('latex', content);
     textElement.attributes['MathStyle'] = 'display';
+    textElement.attributes['isBlock'] = 'true';
 
     return Element('p', [textElement]);
   }

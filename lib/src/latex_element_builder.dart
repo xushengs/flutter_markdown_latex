@@ -37,7 +37,7 @@ class LatexElementBuilder extends MarkdownElementBuilder {
         mathStyle = MathStyle.text;
     }
 
-    return SingleChildScrollView(
+    final mathWidget = SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       clipBehavior: Clip.antiAlias,
       child: Math.tex(
@@ -45,6 +45,21 @@ class LatexElementBuilder extends MarkdownElementBuilder {
         textStyle: textStyle,
         mathStyle: mathStyle,
         textScaleFactor: textScaleFactor,
+      ),
+    );
+
+    if (element.attributes['isBlock'] == 'true') {
+      return mathWidget;
+    }
+
+    return Text.rich(
+      TextSpan(
+        children: [
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: mathWidget,
+          ),
+        ],
       ),
     );
   }
