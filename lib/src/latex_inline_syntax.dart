@@ -35,7 +35,7 @@ String generateRegexRules(List<Map<String, dynamic>> delimiters) {
     blockPatterns.add('$escapedLeft\\n((?:\\\\[^]|[^\\\\])+?)\\n$escapedRight');
   }
 
-  return '(${inlinePatterns.join("|")})(?=[\\s?!.,:？！。，：]|\$)';
+  return '(${inlinePatterns.join("|")})(?![0-9a-zA-Z\$}])';
 }
 
 final _latexPattern = generateRegexRules(delimiterList);

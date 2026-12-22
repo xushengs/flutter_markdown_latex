@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:golden_toolkit/golden_toolkit.dart';
 import 'package:markdown/markdown.dart' as md;
@@ -281,6 +282,63 @@ c = \\pm\\sqrt{a^2 + b^2}
       expect(tester.takeException(), isNull);
       final wrap = tester.widget<Wrap>(find.byType(Wrap));
       expect(wrap.children.single, isA<SingleChildScrollView>());
+    });
+  });
+
+  group('Inline LaTeX without trailing space (Issue #17)', () {
+    Future<void> pumpMarkdown(WidgetTester tester, String data) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: MarkdownBody(
+              data: data,
+              builders: {
+                'latex': LatexElementBuilder(),
+              },
+              extensionSet: md.ExtensionSet(
+                [LatexBlockSyntax()],
+                [LatexInlineSyntax()],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('recognizes inline LaTeX followed by Japanese characters',
+        (tester) async {
+      await pumpMarkdown(tester, r'$a$は1です。');
+      expect(tester.takeException(), isNull);
+      expect(find.byType(Math), findsOneWidget);
+    });
+
+    testWidgets('recognizes multiple inline LaTeX in CJK text without spaces',
+        (tester) async {
+      await pumpMarkdown(tester, r'$a$等于$b$。');
+      expect(tester.takeException(), isNull);
+      expect(find.byType(Math), findsNWidgets(2));
+    });
+
+    testWidgets('recognizes inline LaTeX inside parentheses and emphasis',
+        (tester) async {
+      await pumpMarkdown(tester, r'($a$) and **$b$** and $c$;');
+      expect(tester.takeException(), isNull);
+      expect(find.byType(Math), findsNWidgets(3));
+    });
+
+    testWidgets('does not misparse currency values as inline LaTeX',
+        (tester) async {
+      await pumpMarkdown(tester, r'not latex $300 $400');
+      expect(tester.takeException(), isNull);
+      expect(find.byType(Math), findsNothing);
+    });
+
+    testWidgets('preserves nested \$ inside inline LaTeX command',
+        (tester) async {
+      await pumpMarkdown(
+          tester, r'this is inline latex: $a\raisebox{0.25em}{$b$}c$');
+      expect(tester.takeException(), isNull);
+      expect(find.byType(Math), findsOneWidget);
     });
   });
 }
