@@ -56,10 +56,8 @@ MarkdownBody(
   builders: {
     'latex': LatexElementBuilder(),
   },
-  extensionSet: md.ExtensionSet(
-    [LatexBlockSyntax()],
-    [LatexInlineSyntax()],
-  ),
+  blockSyntaxes: [LatexBlockSyntax()],
+  inlineSyntaxes: [LatexInlineSyntax()],
 ),
 
 // with custom text style
@@ -72,9 +70,16 @@ MarkdownBody(
       textScaleFactor: 1.2,
     ),
   },
-  extensionSet: md.ExtensionSet(
-    [LatexBlockSyntax()],
-    [LatexInlineSyntax()],
-  ),
+  blockSyntaxes: [LatexBlockSyntax()],
+  inlineSyntaxes: [LatexInlineSyntax()],
+),
+```
+
+If you need to pass a custom `extensionSet`, make sure to include the default GitHub Flavored Markdown syntaxes so features like tables, fenced code blocks, and strikethrough continue to work:
+
+```dart
+extensionSet: md.ExtensionSet(
+  [LatexBlockSyntax(), ...md.ExtensionSet.gitHubFlavored.blockSyntaxes],
+  [LatexInlineSyntax(), ...md.ExtensionSet.gitHubFlavored.inlineSyntaxes],
 ),
 ```

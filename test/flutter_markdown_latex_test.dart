@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:golden_toolkit/golden_toolkit.dart';
 import 'package:markdown/markdown.dart' as md;
@@ -282,5 +283,70 @@ c = \\pm\\sqrt{a^2 + b^2}
       final wrap = tester.widget<Wrap>(find.byType(Wrap));
       expect(wrap.children.single, isA<SingleChildScrollView>());
     });
+  });
+
+  group('Markdown tables with LaTeX (Issue #14)', () {
+    const tableMarkdown = r'''
+| Name | Formula |
+| --- | --- |
+| Quadratic | $x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$ |
+| Euler | $e^{i\pi} + 1 = 0$ |
+''';
+
+    testWidgets(
+      'renders tables and inline LaTeX when using blockSyntaxes/inlineSyntaxes',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: MarkdownBody(
+                data: tableMarkdown,
+                builders: {
+                  'latex': LatexElementBuilder(),
+                },
+                blockSyntaxes: [LatexBlockSyntax()],
+                inlineSyntaxes: [LatexInlineSyntax()],
+              ),
+            ),
+          ),
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(find.byType(Table), findsOneWidget);
+        expect(find.byType(Math), findsNWidgets(2));
+      },
+    );
+
+    testWidgets(
+      'renders tables and inline LaTeX when combining with gitHubFlavored ExtensionSet',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: MarkdownBody(
+                data: tableMarkdown,
+                builders: {
+                  'latex': LatexElementBuilder(),
+                },
+                extensionSet: md.ExtensionSet(
+                  [
+                    LatexBlockSyntax(),
+                    ...md.ExtensionSet.gitHubFlavored.blockSyntaxes,
+                  ],
+                  [
+                    LatexInlineSyntax(),
+                    ...md.ExtensionSet.gitHubFlavored.inlineSyntaxes,
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(find.byType(Table), findsOneWidget);
+        expect(find.byType(Math), findsNWidgets(2));
+      },
+    );
   });
 }

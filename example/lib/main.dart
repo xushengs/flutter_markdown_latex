@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_markdown_latex/flutter_markdown_latex.dart';
-import 'package:markdown/markdown.dart' as md;
 
 void main() {
   runApp(const MyApp());
@@ -51,6 +50,11 @@ where \(f(x)\) is the function to be expanded, \(a\) is the expansion point, \(f
 
 In particular, when \(a=0\), this expansion is called the Maclaurin series.
 
+| Name | Formula |
+| --- | --- |
+| Quadratic | $x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$ |
+| Euler's identity | $e^{i\pi} + 1 = 0$ |
+
 """;
 
   @override
@@ -74,10 +78,8 @@ In particular, when \(a=0\), this expansion is called the Maclaurin series.
                 textScaleFactor: 1.2,
               ),
             },
-            extensionSet: md.ExtensionSet(
-              [LatexBlockSyntax()],
-              [LatexInlineSyntax()],
-            ),
+            blockSyntaxes: [LatexBlockSyntax()],
+            inlineSyntaxes: [LatexInlineSyntax()],
           )), // This trailing comma makes auto-formatting nicer for build methods.
     );
   }
