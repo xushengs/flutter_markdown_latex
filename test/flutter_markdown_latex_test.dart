@@ -285,6 +285,71 @@ c = \\pm\\sqrt{a^2 + b^2}
     });
   });
 
+  group('Markdown tables with LaTeX (Issue #14)', () {
+    const tableMarkdown = r'''
+| Name | Formula |
+| --- | --- |
+| Quadratic | $x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$ |
+| Euler | $e^{i\pi} + 1 = 0$ |
+''';
+
+    testWidgets(
+      'renders tables and inline LaTeX when using blockSyntaxes/inlineSyntaxes',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: MarkdownBody(
+                data: tableMarkdown,
+                builders: {
+                  'latex': LatexElementBuilder(),
+                },
+                blockSyntaxes: [LatexBlockSyntax()],
+                inlineSyntaxes: [LatexInlineSyntax()],
+              ),
+            ),
+          ),
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(find.byType(Table), findsOneWidget);
+        expect(find.byType(Math), findsNWidgets(2));
+      },
+    );
+
+    testWidgets(
+      'renders tables and inline LaTeX when combining with gitHubFlavored ExtensionSet',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: MarkdownBody(
+                data: tableMarkdown,
+                builders: {
+                  'latex': LatexElementBuilder(),
+                },
+                extensionSet: md.ExtensionSet(
+                  [
+                    LatexBlockSyntax(),
+                    ...md.ExtensionSet.gitHubFlavored.blockSyntaxes,
+                  ],
+                  [
+                    LatexInlineSyntax(),
+                    ...md.ExtensionSet.gitHubFlavored.inlineSyntaxes,
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(find.byType(Table), findsOneWidget);
+        expect(find.byType(Math), findsNWidgets(2));
+      },
+    );
+  });
+
   group('Inline LaTeX without trailing space (Issue #17)', () {
     Future<void> pumpMarkdown(WidgetTester tester, String data) async {
       await tester.pumpWidget(
