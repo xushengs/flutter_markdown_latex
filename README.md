@@ -78,6 +78,8 @@ MarkdownBody(
 If you need to pass a custom `extensionSet`, make sure to include the default GitHub Flavored Markdown syntaxes so features like tables, fenced code blocks, and strikethrough continue to work:
 
 ```dart
+import 'package:markdown/markdown.dart' as md;
+
 extensionSet: md.ExtensionSet(
   [LatexBlockSyntax(), ...md.ExtensionSet.gitHubFlavored.blockSyntaxes],
   [LatexInlineSyntax(), ...md.ExtensionSet.gitHubFlavored.inlineSyntaxes],

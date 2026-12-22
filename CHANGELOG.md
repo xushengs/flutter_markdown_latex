@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.5
+
+- Fixed inline LaTeX line wrapping by wrapping inline math in `Text.rich(WidgetSpan)` (#7).
+- Fixed inline LaTeX recognition when not followed by a trailing space (#17).
+- Updated documentation and example to preserve default GFM syntaxes so Markdown tables render properly (#14).
+- Bumped `flutter_math_fork` to `^0.7.4` (#15) and widened `flutter_lints` constraint to `>=2.0.0 <7.0.0`.
+
 ## 0.3.4
 
 - Updated inline latex rules
