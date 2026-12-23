@@ -249,7 +249,8 @@ void main() {
           final scrollView =
               tester.widget<SingleChildScrollView>(scrollViewFinder);
           expect(scrollView.scrollDirection, Axis.horizontal);
-          expect(tester.getSize(scrollViewFinder).width, lessThanOrEqualTo(200));
+          expect(
+              tester.getSize(scrollViewFinder).width, lessThanOrEqualTo(200));
         },
       );
     }
