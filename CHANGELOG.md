@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.6
+
+- Replaced discontinued `flutter_markdown` with `flutter_markdown_plus`.
+- Removed unnecessary `library` name and the deprecated `material.dart` import in `lib`.
+
 ## 0.3.5
 
 - Fixed inline LaTeX line wrapping by wrapping inline math in `Text.rich(WidgetSpan)` (#7).
